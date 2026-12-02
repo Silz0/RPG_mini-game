@@ -33,12 +33,25 @@ int main()
 	{
 		MapTemplate currentLevel(nullptr, 0, 0, 0, 0 );
 		Map gameMap{ nullptr, 0, 0, 0, 0 };
+		Map oldGameMap{ nullptr, 0, 0, 0, 0 };
 
-		for (int i = 0; i < 20; ++i)
-		{
-			freeGameMapMemory(gameMap);
-			currentLevel = creatingNewCurrentLevel(what_level_now, hero);
-			gameMap = creatingNewMap(currentLevel);
+		freeMapMemory(gameMap);
+		currentLevel = creatingNewCurrentLevel(what_level_now, hero);
+		oldGameMap = creatingNewMap(currentLevel);
+		gameMap = copyGameMap(oldGameMap);
+		printMap(gameMap);
+
+		hero = playerMovement(hero);
+		hero = movementCheck(hero, );
+
+		for (int i = 0; i < 20; ++i) 
+		{	
+			oldGameMap = copyGameMap(gameMap);
+			freeMapMemory(gameMap);
+			gameMap = creatingNewMapOnCopy(oldGameMap, hero);
+			hero.x = gameMap.playerY;
+			hero.y = gameMap.playerX;
+			freeMapMemory(oldGameMap);
 			printMap(gameMap);
 
 			hero = playerMovement(hero);

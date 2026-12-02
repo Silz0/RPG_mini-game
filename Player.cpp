@@ -1,4 +1,5 @@
 #include "Player.h"
+#include "Map.h"
 
 #include <iostream>
 #include <string>
@@ -76,5 +77,6 @@ Player playerMovement(const Player &player)
 			break;
 		}
 	} while (is_right_key != true);
+
 	return newPlayer;
 }

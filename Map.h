@@ -23,9 +23,12 @@ struct Map
 };
 
 void freeCurrentLevelMemory(MapTemplate& currentLevel);
-void freeGameMapMemory(Map& map);
+void freeMapMemory(Map& map);
 
 MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player& player);
 Map creatingNewMap(const MapTemplate& currentLevel);
+
+Map copyGameMap(const Map& oldMap);
+Map creatingNewMapOnCopy(const Map& copyOldMap, Player &player);
 
 void printMap(const Map& map);

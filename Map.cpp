@@ -73,8 +73,8 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player &player)
 	}
 	return newCurrentLevel;
 }
-
-void freeGameMapMemory(Map& map)
+  
+void freeMapMemory(Map& map)
 {
 	if (map.gameMap != nullptr)
 	{
@@ -97,6 +97,13 @@ Map creatingNewMap(const MapTemplate &currentLevel)
 	newMap.playerX = currentLevel.playerY;
 	newMap.playerY = currentLevel.playerX;
 
+	bool is_movement_to_wall = false;
+	if (currentLevel.rawMap[newMap.playerX][newMap.playerY] == '#')
+	{
+		std::cout << "\nНельзя пройти через стены!\n";
+		is_movement_to_wall = true;
+	}
+
 	newMap.gameMap = new char* [newMap.height];
 	for (int i = 0; i < newMap.height; ++i)
 	{
@@ -105,15 +112,106 @@ Map creatingNewMap(const MapTemplate &currentLevel)
 		{
 			if (currentLevel.rawMap[i][j] == 'P')
 			{
-				newMap.gameMap[i][j] = '.';
+				if (is_movement_to_wall)
+				{
+					newMap.gameMap[i][j] = 'P';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = '.';
+				}
 			}
 			else if (i == newMap.playerX and j == newMap.playerY)
 			{
-				newMap.gameMap[i][j] = 'P';
+				if (is_movement_to_wall)
+				{
+					newMap.gameMap[i][j] = '#';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = 'P';
+				}
 			}
 			else
 			{
 				newMap.gameMap[i][j] = currentLevel.rawMap[i][j];
+			}
+		}
+	}
+	return newMap;
+}
+
+Map copyGameMap(const Map& oldMap)
+{
+	Map copyOldMap;
+	copyOldMap.height = oldMap.height;
+	copyOldMap.width = oldMap.width;
+	copyOldMap.playerX = oldMap.playerY;
+	copyOldMap.playerY = oldMap.playerX;
+
+	copyOldMap.gameMap = new char* [copyOldMap.height];
+	for (int i = 0; i < copyOldMap.height; ++i)
+	{
+		copyOldMap.gameMap[i] = new char[copyOldMap.width];
+		for (int j = 0; j < copyOldMap.width; ++j)
+		{
+			copyOldMap.gameMap[i][j] = oldMap.gameMap[i][j];
+		}
+	}
+	return copyOldMap;
+}
+
+Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player)
+{
+	Map newMap;
+	newMap.height = copyOldMap.height;
+	newMap.width = copyOldMap.width;
+	newMap.playerX = player.y;
+	newMap.playerY = player.x;
+	std::cout << "\n1: (" << newMap.playerX << ':' << newMap.playerY << ")\n";
+
+	bool is_movement_to_wall = false;
+	if (copyOldMap.gameMap[newMap.playerX][newMap.playerY] == '#')
+	{
+		std::cout << "\nНельзя пройти через стены!\n";
+		
+		newMap.playerX = copyOldMap.playerY;
+		newMap.playerY = copyOldMap.playerX;
+		std::cout << "\n2: (" << newMap.playerX << ':' << newMap.playerY << ")\n";
+		is_movement_to_wall = true;
+	}
+
+	newMap.gameMap = new char* [newMap.height];
+	for (int i = 0; i < newMap.height; ++i)
+	{
+		newMap.gameMap[i] = new char[newMap.width];
+		for (int j = 0; j < newMap.width; ++j)
+		{
+			if (copyOldMap.gameMap[i][j] == 'P')
+			{
+				if (is_movement_to_wall)
+				{
+					newMap.gameMap[i][j] = 'P';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = '.';
+				}
+			}
+			else if (i == newMap.playerX and j == newMap.playerY)
+			{
+				if (is_movement_to_wall)
+				{
+					newMap.gameMap[i][j] = '#';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = 'P';
+				}
+			}
+			else
+			{
+				newMap.gameMap[i][j] = copyOldMap.gameMap[i][j];
 			}
 		}
 	}
@@ -126,7 +224,7 @@ void printMap(const Map &map)
 	{
 		for (int j = 0; j < map.width; ++j)
 		{
-			if (i == map.playerX and j == map.playerY)
+			if (i == map.playerX and j == map.playerY and map.gameMap[i][j] != '#')
 			{
 				std::cout << 'P';
 			}
