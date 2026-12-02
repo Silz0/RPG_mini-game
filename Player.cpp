@@ -41,16 +41,7 @@ Player create_player()
 
 Player playerMovement(const Player &player)
 {
-	Player newPlayer;
-	newPlayer.name = player.name;
-	newPlayer.level = player.level;
-	newPlayer.experience = player.experience;
-	newPlayer.health = player.health;
-	newPlayer.max_health = player.max_health;
-	newPlayer.attack = player.attack;
-	newPlayer.defense = player.defense;
-	newPlayer.x = player.x;
-	newPlayer.y = player.y;
+	Player newPlayer = player;
 
 	int pressedKey = _getch();
 	bool is_right_key = false;

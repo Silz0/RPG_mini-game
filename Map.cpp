@@ -133,16 +133,7 @@ Map copyGameMap(const Map& oldMap)
 
 Player correctionPlayerPosition(const Player& player, const Map &oldGameMap)
 {
-	Player verifiedPlayer;
-	verifiedPlayer.name = player.name;
-	verifiedPlayer.level = player.level;
-	verifiedPlayer.experience = player.experience;
-	verifiedPlayer.health = player.health;
-	verifiedPlayer.max_health = player.max_health;
-	verifiedPlayer.attack = player.attack;
-	verifiedPlayer.defense = player.defense;
-	verifiedPlayer.x = player.x;
-	verifiedPlayer.y = player.y;
+	Player verifiedPlayer = player;
 
 	if (oldGameMap.gameMap[verifiedPlayer.y][verifiedPlayer.x] == '#')
 	{
@@ -150,7 +141,6 @@ Player correctionPlayerPosition(const Player& player, const Map &oldGameMap)
 		verifiedPlayer.y = oldGameMap.playerY;
 		return verifiedPlayer;
 	}
-	
 	return verifiedPlayer;
 }
 
@@ -191,11 +181,11 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Mon
 			{
 				newMap.gameMap[i][j] = copyOldMap.gameMap[i][j];
 
-				for (int k = 0; k < monsters.monsters.size(); ++k)
+				for (int k = 0; k < monsters.monster.size(); ++k)
 				{
-					if ((monsters.monsters[k].y != 0 and monsters.monsters[k].x != 0) and (i == monsters.monsters[k].y and j == monsters.monsters[k].x))
+					if ((monsters.monster[k].y != 0 and monsters.monster[k].x != 0) and (i == monsters.monster[k].y and j == monsters.monster[k].x))
 					{
-						newMap.gameMap[i][j] = monsters.monsters[k].alive ? 'M' : '.';
+						newMap.gameMap[i][j] = monsters.monster[k].alive ? 'M' : '.';
 					}
 				}
 			}

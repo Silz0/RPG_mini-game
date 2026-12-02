@@ -50,9 +50,10 @@ int main()
 			what_monster = player_on_monster(hero, monsters);
 			if (what_monster >= 0)
 			{
-				monster_to_attack = &monsters.monsters[player_on_monster(hero, monsters)];
+				monster_to_attack = &monsters.monster[player_on_monster(hero, monsters)];
 				monster_and_player = battleWithMonster(hero, monster_to_attack, what_level_now);
-				monsters.monsters[what_monster] = monster_and_player.monster;
+
+				monsters.monster[what_monster] = monster_and_player.monster;
 				hero = monster_and_player.player;
 			}
 			freeMapMemory(oldGameMap);
