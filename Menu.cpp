@@ -6,7 +6,7 @@
 
 int mainMenu()
 {
-	std::cout << "\n===== Главное меню =====\n";
+	std::cout << "===== Главное меню =====\n";
 	std::cout << "\n1. Новая игра";
 	std::cout << "\n2. Загрузить игру";
 	std::cout << "\n3. Выход\n";
@@ -15,23 +15,20 @@ int mainMenu()
 
 	while (true)
 	{
-		if (action == 49)
+		if (action == key_1)
 		{
-			std::cout << "Действие 1";
 			system("cls");
 			return 1;
 			break;
 		}
-		else if (action == 50)
+		else if (action == key_2)
 		{
-			std::cout << "Действие 2";
 			system("cls");
 			return 2;
 			break;
 		}
-		else if (action == 51)
+		else if (action == key_3)
 		{
-			std::cout << "Действие 3";
 			exit(0);
 		}
 		else
@@ -53,24 +50,24 @@ int gameMenu()
 
 	while (true)
 	{
-		if (action == 49)
+		if (action == key_1)
 		{
 			std::cout << "Продолжить";
 			system("cls");
 			return 1;
 			break;
 		}
-		else if (action == 50)
+		else if (action == key_2)
 		{
 			std::cout << "Сохранить";
 			system("cls");
 			return 2;
 			break;
 		}
-		else if (action == 51)
+		else if (action == key_3)
 		{
 			std::cout << "Главное меню";
-			exit(0);
+			return 3;
 		}
 		else
 		{
@@ -93,8 +90,13 @@ char which_key_pressed()
 
 		switch (pressed_key)
 		{
-		case 27:
+		case Esc:
 			return 'E';
+
+		case 'i': case 'I':
+		case 0xD188: case 0xD0A8:
+			return 'I';
+
 
 		case 'w': case 'W':
 		case 0xD186: case 0xD0A6:

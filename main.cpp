@@ -16,6 +16,7 @@ int main()
 	SetConsoleOutputCP(65001);
 
 	int what_level_now = 1;
+	int is_pressed_key_Esc_or_I = false;
 	int action = mainMenu();
 	Player hero = create_player();
 
@@ -30,8 +31,9 @@ int main()
 		MapMonsters monsters;
 		MapItems items;
 
-		MapMonster* monster_to_attack = nullptr;
-		Monster_and_Player monster_and_player;
+		Inventory inventory;
+		inventory.item[0] = ITEMS_TEMPLATES.at(1);
+		inventory.item[1] = ITEMS_TEMPLATES.at(3);
 
 		monsters = creatingNewMonsters(what_level_now);
 		items = creatingNewItems(what_level_now);
@@ -42,7 +44,7 @@ int main()
 		freeMapMemory(oldGameMap);
 		printMap(gameMap);
 
-		for (int i = 0; i < 50; ++i)
+		for (int i = 0; i < 100; ++i)
 		{
 			oldHero = hero;
 			oldGameMap = copyGameMap(gameMap);
@@ -51,41 +53,61 @@ int main()
 			if (pressed_key == 'E')
 			{
 				gameMenu();
+				is_pressed_key_Esc_or_I = true;
+			}
+			else if (pressed_key == 'I')
+			{
+				Inventory_Player inventory_player = inventoryInterface(inventory, hero);
+				inventory = inventory_player.inventory;
+				hero = inventory_player.player;
+
+				is_pressed_key_Esc_or_I = true;
+
+				std::cout << "\n\n0.  ( " << inventory.item[0].name << " : " << inventory.item[0].description << " : " << inventory.item[0].value << " )";
+				std::cout << "\n1.  ( " << inventory.item[1].name << " : " << inventory.item[1].description << " : " << inventory.item[1].value << " )\n";
+
 			}
 			else
 			{
-
 				hero = playerMovement(hero, pressed_key);
+				is_pressed_key_Esc_or_I = false;
 			}
-
-			freeMapMemory(gameMap);
 			system("cls");
+			freeMapMemory(gameMap);
 
-			gameMap = creatingNewMapOnCopy(oldGameMap, hero, monsters);
-			hero = correctionPlayerPosition(hero, oldGameMap);
+			Map_Player map_player = creatingNewMapOnCopy(oldGameMap, hero, monsters, items, inventory, is_pressed_key_Esc_or_I);
+			gameMap = map_player.gameMap;
+			hero = map_player.player;
 
-			// вместо int переписать на enum
 			Position player_on = what_player_on(hero, monsters, items, gameMap);
-			if (player_on == Monster)
+			if (player_on == Position::Monster)
 			{
-				MapMonster what_monster = player_on_monster(hero, monsters);
+				int what_monster_index = player_on_monster(hero, monsters);
 
-				monster_to_attack = &what_monster;
-				monster_and_player = battleWithMonster(hero, monster_to_attack, what_level_now);
+				Monster_Player_Inventory monster_player_inventory = battleWithMonster(hero, monsters.monster[what_monster_index], inventory, what_level_now);
 
-				monsters.monster[what_monster] = monster_and_player.monster;
-				hero = monster_and_player.player;
-				+
+				monsters.monster[what_monster_index] = monster_player_inventory.monster;
+				hero = monster_player_inventory.player;
+				inventory = monster_player_inventory.inventory;
 			}
-			else if (player_on == Item)
+			else if (player_on == Position::Item)
 			{
-				MapItem what_item_index = player_on_item(hero, items);
+				int what_item_index = player_on_item(hero, items);
 
+				MapItem_Item mapItem_item = addingItemToInventory(items.item[what_item_index], what_level_now);
 
-				std::cout << '\n' << "Предмет взят" << '\n';
+				items.item[what_item_index] = mapItem_item.itemOnMap;
 
+				std::cout << "\n0.  ( " << inventory.item[0].name << " : " << inventory.item[0].description << " : " << inventory.item[0].value << " )";
+				std::cout << "\n1.  ( " << inventory.item[1].name << " : " << inventory.item[1].description << " : " << inventory.item[1].value << " )\n";
+
+				inventory = positionItemCorrection(inventory);
+				inventory.item[1] = mapItem_item.item;
+
+				std::cout << "\n0.  ( " << inventory.item[0].name << " : " << inventory.item[0].description << " : " << inventory.item[0].value << " )";
+				std::cout << "\n1.  ( " << inventory.item[1].name << " : " << inventory.item[1].description << " : " << inventory.item[1].value << " )\n";
 			}
-			else if (player_on == Exit)
+			else if (player_on == Position::Exit)
 			{
 
 			}

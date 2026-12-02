@@ -1,4 +1,5 @@
 #pragma once
+#include "Player.h"
 
 #include <vector>
 #include <map>
@@ -16,6 +17,7 @@ struct Item
 	std::string name;
 	std::string description;
 	int value;
+	std::string valueType;
 
 };
 
@@ -29,11 +31,29 @@ struct Inventory
 	std::vector<Item> item{ 2 };
 };
 
+struct MapItem_Item
+{
+	MapItem itemOnMap;
+	Item item;
+};
+
+struct Inventory_Player
+{
+	Inventory inventory;
+	Player player;
+};
+
 const std::map<int, Item> ITEMS_TEMPLATES =
 {
-	{ 1,{ "Малое зелье", "Восстанавливает 40 здоровья", 40 } },
-	{ 2,{ "Большое зелье", "Восстанавливает 70 здоровья", 70 } },
-	{ 3,{ "Точильный камень", "Навсегда увеличивает атаку на 3", 3 } }
+	{ 1,{ "Малое зелье", "Восстанавливает 40 здоровья", 40, "Хп"}},
+	{ 2,{ "Большое зелье", "Восстанавливает 70 здоровья", 70, "Хп"}},
+	{ 3,{ "Точильный камень", "Навсегда увеличивает атаку на 3", 3, "Урон"}}
 };
 
 MapItems creatingNewItems(const int& what_level_now);
+
+MapItem_Item addingItemToInventory(const MapItem& item, const int& what_level_now);
+
+Inventory positionItemCorrection(const Inventory& inventory);
+
+Inventory_Player inventoryInterface(const Inventory& inventory, const Player& player);

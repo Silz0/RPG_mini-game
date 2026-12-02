@@ -1,5 +1,6 @@
 #pragma once
 #include "Player.h"
+#include "Inventory.h"
 
 #include <vector>
 #include <string>
@@ -27,10 +28,12 @@ struct MapMonsters
 	std::vector<MapMonster> monster{3};
 };
 
-struct Monster_and_Player
+struct Monster_Player_Inventory
 {
 	MapMonster monster;
 	Player player;
+	Inventory inventory;
+
 };
 
 const std::map<int, Monster> MONSTER_TEMPLATES =
@@ -42,7 +45,8 @@ const std::map<int, Monster> MONSTER_TEMPLATES =
 
 MapMonsters creatingNewMonsters(const int& what_level_now);
 
-Monster_and_Player battleWithMonster(const Player& player, const MapMonster* monster, const int& what_level_now);
+Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonster& monster, const Inventory& inventory, const int& what_level_now);
 
-void player_attack(const int& action, const Player& fightPlayer, Monster& levelMonster);
-void monster_attack(const int& action, Player& fightPlayer, const Monster& levelMonster);
+void playerAttack(const int& action, const Player& fightPlayer, Monster& levelMonster);
+void monsterAttack(const int& action, Player& fightPlayer, const Monster& levelMonster);
+void usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster);

@@ -1,4 +1,9 @@
 #include "Inventory.h"
+#include "Player.h"
+#include "Menu.h"
+
+#include <iostream>
+#include <conio.h>
 
 MapItems creatingNewItems(const int& what_level_now)
 {
@@ -29,4 +34,124 @@ MapItems creatingNewItems(const int& what_level_now)
 	}
 
 	return newItems;
+}
+
+MapItem_Item addingItemToInventory(const MapItem& item, const int& what_level_now)
+{
+	MapItem itemOnMap = item;
+	Item NewItem;
+
+	switch (what_level_now)
+	{
+	case 1:
+		NewItem = ITEMS_TEMPLATES.at(1);
+		break;
+
+	case 2:
+		NewItem = ITEMS_TEMPLATES.at(1);
+		break;
+
+	case 3:
+		if (item.x == 8 and item.y == 5)
+		{
+			NewItem = ITEMS_TEMPLATES.at(2);
+		}
+		else if (item.x == 7 and item.y == 9)
+		{
+			NewItem = ITEMS_TEMPLATES.at(3);
+		}
+		break;
+	}
+	itemOnMap.onMap = false;
+
+	return { itemOnMap, NewItem };
+}
+
+Inventory positionItemCorrection(const Inventory& inventory)
+{
+	Inventory newInventory;
+	if (inventory.item[0].name == "" and inventory.item[1].name != "")
+	{
+		newInventory.item[0] = inventory.item[1];
+	}
+	else
+	{
+		newInventory = inventory;
+	}
+	return newInventory;
+}
+
+//========================
+Inventory_Player inventoryInterface(const Inventory& inventory, const Player& player)
+{
+	Inventory usedIventory = inventory;
+	Player newPlayer = player;
+	int inem_index;
+
+	if (usedIventory.item[0].name == "" and usedIventory.item[1].name == "")
+	{
+		std::cout << "\nИнвентарь пуст!\n";
+		return { usedIventory, newPlayer };
+	}
+
+	std::cout << "========================= Инвентарь =========================\n\n";
+	std::cout << "1. " << inventory.item[0].name << "\r\033[35C" << "2. " << inventory.item[1].name << '\n';
+	std::cout << inventory.item[0].description << "\r\033[35C" << inventory.item[1].description << '\n';
+	std::cout << "\n+" << inventory.item[0].value << ' ' << inventory.item[0].valueType << "\r\033[35C+" << inventory.item[1].value << ' ' << inventory.item[1].valueType << '\n';
+
+	std::cout << "\nИспользовать предмет: ";
+
+	int action = _getch();
+
+	while (true)
+	{
+		if (action == Esc)
+		{
+			return { usedIventory, newPlayer };
+		}
+		else if (action == key_1)
+		{
+			inem_index = 0;
+			break;
+		}
+		else if (action == key_2)
+		{
+			inem_index = 1;
+			break;
+		}
+		else
+		{
+			action = _getch();
+		}
+	}
+	if (usedIventory.item[inem_index].name == "")
+	{
+		std::cout << inem_index + 1 << "\n cлот инвентаря пуст!\n";
+	}
+	else
+	{
+		if (usedIventory.item[inem_index].valueType == "Хп")
+		{
+			if (newPlayer.health == newPlayer.maxHealth)
+			{
+				std::cout << "\nУ вас полное здоровье!\n";
+				return { usedIventory, newPlayer };
+			}
+			else if ((newPlayer.health + usedIventory.item[inem_index].value) > newPlayer.maxHealth)
+			{
+				newPlayer.health = newPlayer.maxHealth;
+			}
+			else
+			{
+				newPlayer.health += usedIventory.item[inem_index].value;
+			}
+		}
+		else if (usedIventory.item[inem_index].valueType == "Урон")
+		{
+			newPlayer.attack += usedIventory.item[inem_index].value;
+		}
+	}
+
+	usedIventory.item[inem_index] = {};
+	return { usedIventory, newPlayer };
 }

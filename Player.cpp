@@ -42,23 +42,23 @@ Player create_player()
 Player playerMovement(const Player &player, const char& pressed_key)
 {
 	Player newPlayer = player;
-		switch (pressed_key)
-		{
-		case 'W':
-			--newPlayer.y;
-			break;
+	switch (pressed_key)
+	{
+	case 'W':
+		--newPlayer.y;
+		break;
 
-		case 'A':
-			--newPlayer.x;
-			break;
+	case 'A':
+		--newPlayer.x;
+		break;
 
-		case 'S':
-			++newPlayer.y;
-			break;
+	case 'S':
+		++newPlayer.y;
+		break;
 
-		case 'D':
-			++newPlayer.x;
-			break;
-
+	case 'D':
+		++newPlayer.x;
+		break;
+	}
 	return newPlayer;
 }

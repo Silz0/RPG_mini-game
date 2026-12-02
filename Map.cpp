@@ -126,33 +126,20 @@ Map copyGameMap(const Map& oldMap)
 	return copyOldMap;
 }
 
-Player correctionPlayerPosition(const Player& player, const Map &oldGameMap)
-{
-	Player verifiedPlayer = player;
-
-	if (oldGameMap.gameMap[verifiedPlayer.y][verifiedPlayer.x] == '#')
-	{
-		verifiedPlayer.x = oldGameMap.playerX;
-		verifiedPlayer.y = oldGameMap.playerY;
-		return verifiedPlayer;
-	}
-	return verifiedPlayer;
-}
-
 Position what_player_on(const Player& player, const MapMonsters& monsters, const MapItems& items, const Map& gameMap )
 {
 	for (int i = 0; i < monsters.monster.size(); ++i)
 	{
 		if (player.y == monsters.monster[i].y and player.x == monsters.monster[i].x and monsters.monster[i].alive)
 		{
-			return Monster;
+			return Position::Monster;
 		}
 	}
 	for (int i = 0; i < items.item.size(); ++i)
 	{
 		if (player.y == items.item[i].y and player.x == items.item[i].x and items.item[i].onMap)
 		{
-			return Item;
+			return Position::Item;
 		}
 	}
 
@@ -164,52 +151,76 @@ Position what_player_on(const Player& player, const MapMonsters& monsters, const
 			if (gameMap.gameMap[i][j] == 'E')
 			{
 				player_on_exit = false;
-				return Error;
+				return Position::Error;
 			}
 		}
 	}
-	return Exit;
+	return Position::Exit;
 
 }
 
-MapMonster player_on_monster(const Player& player, const MapMonsters& monsters)
+int player_on_monster(const Player& player, const MapMonsters& monsters)
 {
 	for (int i = 0; i < monsters.monster.size(); ++i)
 	{
 		if (player.y == monsters.monster[i].y and player.x == monsters.monster[i].x and monsters.monster[i].alive)
 		{
-			return monsters.monster[i];
+			return i;
 		}
 	}
 }
 
-MapItem player_on_item(const Player& player, const MapItems& items)
+int player_on_item(const Player& player, const MapItems& items)
 {
 	for (int i = 0; i < items.item.size(); ++i)
 	{
 		if (player.y == items.item[i].y and player.x == items.item[i].x and items.item[i].onMap)
 		{
-			return items.item[i];
+			return i;
 		}
 	}
 }
 
-Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const MapMonsters &monsters)
+bool checking_inventory_fill(const Inventory& inventory)
+{
+	for (int i = 0; i < 2; ++i)
+	{
+		if (inventory.item[i].description == "")
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, const bool& is_pressed_key_Esc_or_I)
 {
 	Map newMap;
-	newMap.height = copyOldMap.height;
-	newMap.width = copyOldMap.width;
+	newMap.height = oldGameMap.height;
+	newMap.width = oldGameMap.width;
 	newMap.playerX = player.y;
 	newMap.playerY = player.x;
 
-	bool is_movement_to_wall = false;
-	if (copyOldMap.gameMap[newMap.playerX][newMap.playerY] == '#')
+	Player newPlayer = player;
+
+	bool is_inventory_full = false;
+	if (oldGameMap.gameMap[newMap.playerX][newMap.playerY] == 'I')
 	{
+		is_inventory_full = checking_inventory_fill(inventory);
+		if (is_inventory_full)
+		{
+			std::cout << "Нельзя подобрать предмет, инвентарь полон!\n\n";
+			newMap.playerX = oldGameMap.playerY;
+			newMap.playerY = oldGameMap.playerX;
+		}
+	}
 
+	bool is_movement_to_wall = false;
+	if (oldGameMap.gameMap[newMap.playerX][newMap.playerY] == '#')
+	{
 		std::cout << "Нельзя пройти через стены!\n\n";
-
-		newMap.playerX = copyOldMap.playerY;
-		newMap.playerY = copyOldMap.playerX;
+		newMap.playerX = oldGameMap.playerY;
+		newMap.playerY = oldGameMap.playerX;
 		is_movement_to_wall = true;
 	}
 
@@ -219,17 +230,26 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Map
 		newMap.gameMap[i] = new char[newMap.width];
 		for (int j = 0; j < newMap.width; ++j)
 		{
-			if (copyOldMap.gameMap[i][j] == 'P')
+			if (oldGameMap.gameMap[i][j] == 'P' and !is_pressed_key_Esc_or_I)
 			{
-				newMap.gameMap[i][j] = is_movement_to_wall ? 'P' : '.';
+				if (is_movement_to_wall or is_inventory_full)
+				{
+					newMap.gameMap[i][j] = 'P';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = '.';
+				}
+
 			}
 			else if (i == newMap.playerX and j == newMap.playerY)
 			{
-				newMap.gameMap[i][j] = is_movement_to_wall ? '#' : 'P';
+				newMap.gameMap[i][j] = 'P';
+
 			}
 			else
 			{
-				newMap.gameMap[i][j] = copyOldMap.gameMap[i][j];
+				newMap.gameMap[i][j] = oldGameMap.gameMap[i][j];
 
 				for (int k = 0; k < monsters.monster.size(); ++k)
 				{
@@ -238,11 +258,23 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Map
 						newMap.gameMap[i][j] = monsters.monster[k].alive ? 'M' : '.';
 					}
 				}
+				for (int k = 0; k < items.item.size(); ++k)
+				{
+					if ((items.item[k].y != 0 and items.item[k].x != 0) and (i == items.item[k].y and j == items.item[k].x))
+					{
+						newMap.gameMap[i][j] = items.item[k].onMap ? 'I' : '.';
+					}
+				}
 			}
 		}
 	}
 
-	return newMap;
+	if (is_movement_to_wall or is_inventory_full)
+	{
+		newPlayer.x = oldGameMap.playerX;
+		newPlayer.y = oldGameMap.playerY;
+	}
+	return { newMap, newPlayer };
 }
 
 void printMap(const Map &map)

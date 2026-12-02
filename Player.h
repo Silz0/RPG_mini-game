@@ -8,7 +8,7 @@ struct Player {
 	int level;
 	int experience;
 	int health;
-	int max_health;
+	int maxHealth;
 	int attack;
 	int defense;
 	int x;

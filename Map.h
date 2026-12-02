@@ -24,7 +24,13 @@ struct Map
 	int playerY;
 };
 
-enum Position
+struct Map_Player
+{
+	Map gameMap;
+	Player player;
+};
+
+enum struct Position
 {
 	Error = -1,
 	Monster = 1,
@@ -38,12 +44,14 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player& pla
 Map creatingNewMap(const MapTemplate& currentLevel);
 
 Map copyGameMap(const Map& oldMap);
-Map creatingNewMapOnCopy(const Map& copyOldMap, const Player &player, const MapMonsters& monsters);
+Map_Player creatingNewMapOnCopy(const Map& copyOldMap, const Player &player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, const bool& is_pressed_key_Esc_or_I);
+
+bool checking_inventory_fill(const Inventory& inventory);
 
 Player correctionPlayerPosition(const Player& player, const Map& oldGameMap);
 
 Position what_player_on(const Player& player, const MapMonsters& monsters, const MapItems& items, const Map& gameMap);
-MapMonster player_on_monster(const Player& player, const MapMonsters& monsters);
-MapItem player_on_item(const Player& player, const MapItems& items);
+int player_on_monster(const Player& player, const MapMonsters& monsters);
+int player_on_item(const Player& player, const MapItems& items);
 
 void printMap(const Map& map);

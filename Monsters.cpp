@@ -1,5 +1,7 @@
 #include "Monsters.h"
 #include "Player.h"
+#include "Inventory.h"
+#include "Menu.h"
 
 #include <vector>
 #include <iostream>
@@ -50,23 +52,19 @@ MapMonsters creatingNewMonsters(const int& what_level_now)
 	return newMonsters;
 }
 
-Monster_and_Player battleWithMonster(const Player& player, const MapMonster* monster, const int& what_level_now)
+Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonster& monster, const Inventory& inventory, const int& what_level_now)
 {
-	MapMonster mapMonster;
-	mapMonster = *monster;
+	Player fightPlayer = player;
+	MapMonster mapMonster = monster;
+	Inventory usedInventory = inventory;
 
-	Monster fightMonster;
-	fightMonster = MONSTER_TEMPLATES.at(what_level_now);
-
-	Player fightPlayer;
-	fightPlayer = player;
+	Monster fightMonster = MONSTER_TEMPLATES.at(what_level_now);
 
 	std::cout << "======== Бой с монстром ======== \n";
-	std::cout << fightMonster.name << '\t' << '\t' << fightPlayer.name << '\n';
-	std::cout << "Хп: " << fightMonster.health << '\t' << '\t' << "Хп: " << fightPlayer.health << '\n';
-	std::cout << "Урон: " << fightMonster.attack << '\t' << (fightMonster.attack < 10 ? '\t' : '\0') << "Урон: " << fightPlayer.attack << '\n';
-	std::cout << "Защита: " << fightMonster.defense << '\t' << "Защита: " << fightPlayer.defense << '\n';;
-
+	std::cout << fightMonster.name << "\r\033[15C" << fightPlayer.name << '\n';
+	std::cout << "Хп: " << fightMonster.health << "\r\033[15C" << "Хп: " << fightPlayer.health << '\n';
+	std::cout << "Урон: " << fightMonster.attack << "\r\033[15C" << "Урон: " << fightPlayer.attack << '\n';
+	std::cout << "Защита: " << fightMonster.defense << "\r\033[15C" << "Защита: " << fightPlayer.defense << '\n';;
 
 	while (true)
 	{
@@ -79,36 +77,39 @@ Monster_and_Player battleWithMonster(const Player& player, const MapMonster* mon
 
 		while (true)
 		{
-			if (action == 49)
+			if (action == key_1)
 			{
 				system("cls");
-
-				player_attack(action, fightPlayer, fightMonster);
+				playerAttack(action, fightPlayer, fightMonster);
 
 				if (fightMonster.health == 0)
 				{
 					std::cout << "\nПобеда!\n\n";
 					fightPlayer.experience += fightMonster.experience;
 					mapMonster.alive = false;
-					return { mapMonster, fightPlayer };
+					return { mapMonster, fightPlayer, usedInventory };
 				}
+				monsterAttack(action, fightPlayer, fightMonster);
 				break;
 			}
-			else if (action == 50)
+			else if (action == key_2)
 			{
 				system("cls");
-
-				player_attack(action, fightPlayer, fightMonster);
+				playerAttack(action, fightPlayer, fightMonster);
+				monsterAttack(action, fightPlayer, fightMonster);
 				break;
 			}
-			else if (action == 51)
+			else if (action == key_3)
 			{
-				std::cout << "Действие 3\n";
+				system("cls");
+				usingItem(action, usedInventory, fightPlayer, fightMonster);
+
+				monsterAttack(action, fightPlayer, fightMonster);
 				break;
 			}
 			else
 			{
-				if (action != 50)
+				if (action != key_2)
 				{
 					action = _getch();
 				}
@@ -118,9 +119,6 @@ Monster_and_Player battleWithMonster(const Player& player, const MapMonster* mon
 				}
 			}
 		}
-
-		monster_attack(action, fightPlayer, fightMonster);
-
 		if (fightPlayer.health == 0)
 		{
 			std::cout << "\nПоражение!\n";
@@ -129,7 +127,7 @@ Monster_and_Player battleWithMonster(const Player& player, const MapMonster* mon
 	}
 }
 
-void player_attack(const int& action, const Player& fightPlayer, Monster& fightMonster)
+void playerAttack(const int& action, const Player& fightPlayer, Monster& fightMonster)
 {
 	int damage = fightPlayer.attack - fightMonster.defense;
 
@@ -137,7 +135,7 @@ void player_attack(const int& action, const Player& fightPlayer, Monster& fightM
 	{
 		damage = 1;
 	}
-	else if (action == 50)
+	else if (action == key_2)
 	{
 		damage = 0;
 	}
@@ -159,7 +157,7 @@ void player_attack(const int& action, const Player& fightPlayer, Monster& fightM
 	std::cout << "Защита: " << fightMonster.defense << '\n';
 }
 
-void monster_attack(const int& action, Player& fightPlayer, const Monster& fightMonster)
+void monsterAttack(const int& action, Player& fightPlayer, const Monster& fightMonster)
 {
 	int damage = fightMonster.attack - fightPlayer.defense;
 
@@ -167,7 +165,7 @@ void monster_attack(const int& action, Player& fightPlayer, const Monster& fight
 	{
 		damage = 1;
 	}
-	else if (action == 50)
+	else if (action == key_2)
 	{
 		damage = (fightMonster.attack + 2 - 1) / 2;
 	}
@@ -184,7 +182,20 @@ void monster_attack(const int& action, Player& fightPlayer, const Monster& fight
 
 	std::cout << "\nХод монстра:\n";
 	std::cout << fightPlayer.name << '\n';
-	std::cout << "Хп: " << fightPlayer.health << '/' << fightPlayer.max_health << " -" << damage << '\n';
+	std::cout << "Хп: " << fightPlayer.health << '/' << fightPlayer.maxHealth << " -" << damage << '\n';
 	std::cout << "Урон: " << fightPlayer.attack << '\n';
 	std::cout << "Защита: " << fightPlayer.defense << '\n';
+}
+
+void usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster)
+{
+
+	Inventory_Player inventory_player = inventoryInterface(usedInventory, fightPlayer);
+	usedInventory = inventory_player.inventory;
+	fightPlayer = inventory_player.player;
+
+
+	std::cout << "======== Бой с монстром ======== \n";
+	std::cout << "Ваш ход:\n";
+
 }
