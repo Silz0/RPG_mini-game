@@ -1,11 +1,14 @@
 #include "Player.h"
 #include "Main_menu.h"
 #include "Map.h"
+#include "Monsters.h"
+#include "Inventory.h"
 
 #include <iostream>
 #include <string>
 #include <windows.h>
 #include <conio.h>
+#include <vector>
 
 int main()
 {
@@ -34,27 +37,25 @@ int main()
 		MapTemplate currentLevel(nullptr, 0, 0, 0, 0 );
 		Map gameMap{ nullptr, 0, 0, 0, 0 };
 		Map oldGameMap{ nullptr, 0, 0, 0, 0 };
+		Monsters monsters;
 
-		freeMapMemory(gameMap);
+		monsters = creatingNewMonsters(what_level_now);
 		currentLevel = creatingNewCurrentLevel(what_level_now, hero);
 		oldGameMap = creatingNewMap(currentLevel);
 		gameMap = copyGameMap(oldGameMap);
+		freeMapMemory(oldGameMap);
 		printMap(gameMap);
 
-		hero = playerMovement(hero);
-		hero = movementCheck(hero, );
-
-		for (int i = 0; i < 20; ++i) 
+		for (int i = 0; i < 50; ++i) 
 		{	
+			hero = playerMovement(hero);
+
 			oldGameMap = copyGameMap(gameMap);
 			freeMapMemory(gameMap);
-			gameMap = creatingNewMapOnCopy(oldGameMap, hero);
-			hero.x = gameMap.playerY;
-			hero.y = gameMap.playerX;
+			gameMap = creatingNewMapOnCopy(oldGameMap, hero, monsters);
+			hero = checkPlayerPosition(hero, oldGameMap, monsters);
 			freeMapMemory(oldGameMap);
 			printMap(gameMap);
-
-			hero = playerMovement(hero);
 		}
 	}
 }

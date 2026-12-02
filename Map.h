@@ -1,5 +1,6 @@
 #pragma once
 #include "Player.h"
+#include "Monsters.h"
 
 struct MapLevel
 {
@@ -29,6 +30,8 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player& player);
 Map creatingNewMap(const MapTemplate& currentLevel);
 
 Map copyGameMap(const Map& oldMap);
-Map creatingNewMapOnCopy(const Map& copyOldMap, Player &player);
+Map creatingNewMapOnCopy(const Map& copyOldMap, Player &player, Monsters& monsters);
+
+Player checkPlayerPosition(const Player& player, Map& oldGameMap, Monsters& monsters);
 
 void printMap(const Map& map);

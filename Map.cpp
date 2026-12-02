@@ -1,7 +1,9 @@
 #include "Map.h"
 #include "Player.h"
+#include "Monsters.h"
 
 #include <iostream>
+#include <vector>
 
 MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player &player)
 {
@@ -9,7 +11,7 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player &player)
 		{ "############" },
 		{ "#P...#.....#" },
 		{ "#.#..#..M..#" },
-		{ "#.#.....#..#" },
+		{ "#.#.....#..#" }, 
 		{ "#...I##....#" },
 		{ "##.....#...#" },
 		{ "#..M......E#" },
@@ -68,7 +70,7 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player &player)
 		break;
 
 	default: 
-		std::cout << "\nОшибка creatingNewCurrentLevel!\n";
+		std::cout << "\nОшибка! неверное значение уровня.\n";
 		break;
 	}
 	return newCurrentLevel;
@@ -97,45 +99,13 @@ Map creatingNewMap(const MapTemplate &currentLevel)
 	newMap.playerX = currentLevel.playerY;
 	newMap.playerY = currentLevel.playerX;
 
-	bool is_movement_to_wall = false;
-	if (currentLevel.rawMap[newMap.playerX][newMap.playerY] == '#')
-	{
-		std::cout << "\nНельзя пройти через стены!\n";
-		is_movement_to_wall = true;
-	}
-
 	newMap.gameMap = new char* [newMap.height];
 	for (int i = 0; i < newMap.height; ++i)
 	{
 		newMap.gameMap[i] = new char[newMap.width];
 		for (int j = 0; j < newMap.width; ++j)
 		{
-			if (currentLevel.rawMap[i][j] == 'P')
-			{
-				if (is_movement_to_wall)
-				{
-					newMap.gameMap[i][j] = 'P';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = '.';
-				}
-			}
-			else if (i == newMap.playerX and j == newMap.playerY)
-			{
-				if (is_movement_to_wall)
-				{
-					newMap.gameMap[i][j] = '#';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = 'P';
-				}
-			}
-			else
-			{
-				newMap.gameMap[i][j] = currentLevel.rawMap[i][j];
-			}
+			newMap.gameMap[i][j] = currentLevel.rawMap[i][j];
 		}
 	}
 	return newMap;
@@ -161,14 +131,49 @@ Map copyGameMap(const Map& oldMap)
 	return copyOldMap;
 }
 
-Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player)
+Player checkPlayerPosition(const Player& player, Map &oldGameMap, Monsters& monsters)
+{
+	Player verifiedPlayer;
+	verifiedPlayer.name = player.name;
+	verifiedPlayer.level = player.level;
+	verifiedPlayer.experience = player.experience;
+	verifiedPlayer.health = player.health;
+	verifiedPlayer.max_health = player.max_health;
+	verifiedPlayer.attack = player.attack;
+	verifiedPlayer.defense = player.defense;
+	verifiedPlayer.x = player.x;
+	verifiedPlayer.y = player.y;
+
+	if (oldGameMap.gameMap[verifiedPlayer.y][verifiedPlayer.x] == '#')
+	{
+		verifiedPlayer.x = oldGameMap.playerX;
+		verifiedPlayer.y = oldGameMap.playerY;
+		return verifiedPlayer;
+	}
+	else if (verifiedPlayer.y == monsters.monsters[0].y and verifiedPlayer.x == monsters.monsters[0].x)
+	{
+		std::cout << "\nПерсонаж в клетке с монстром 1!\n";
+	}
+	else if (verifiedPlayer.y == monsters.monsters[1].y and verifiedPlayer.x == monsters.monsters[1].x)
+	{
+		std::cout << "\nПерсонаж в клетке с монстром 2!\n";
+	}
+	else if (monsters.monsters.size() == 3 and verifiedPlayer.y == monsters.monsters[2].y and verifiedPlayer.x == monsters.monsters[2].x)
+	{
+		{
+			std::cout << "\nПерсонаж в клетке с монстром 3!\n";
+		}
+	}
+	return verifiedPlayer;
+}
+
+Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player, Monsters &monsters)
 {
 	Map newMap;
 	newMap.height = copyOldMap.height;
 	newMap.width = copyOldMap.width;
 	newMap.playerX = player.y;
 	newMap.playerY = player.x;
-	std::cout << "\n1: (" << newMap.playerX << ':' << newMap.playerY << ")\n";
 
 	bool is_movement_to_wall = false;
 	if (copyOldMap.gameMap[newMap.playerX][newMap.playerY] == '#')
@@ -177,7 +182,6 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player)
 		
 		newMap.playerX = copyOldMap.playerY;
 		newMap.playerY = copyOldMap.playerX;
-		std::cout << "\n2: (" << newMap.playerX << ':' << newMap.playerY << ")\n";
 		is_movement_to_wall = true;
 	}
 
@@ -209,6 +213,39 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player)
 					newMap.gameMap[i][j] = 'P';
 				}
 			}
+			else if (i == monsters.monsters[0].y and j == monsters.monsters[0].x)
+			{
+				if (!monsters.monsters[0].alive)
+				{
+					newMap.gameMap[i][j] = '.';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = 'M';
+				}
+			}
+			else if (i == monsters.monsters[1].y and j == monsters.monsters[1].x)
+			{
+				if (!monsters.monsters[1].alive)
+				{
+					newMap.gameMap[i][j] = '.';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = 'M';
+				}
+			}
+			else if (monsters.monsters.size() == 3 and i == monsters.monsters[2].y and j == monsters.monsters[2].x)
+			{
+				if (!monsters.monsters[2].alive)
+				{
+					newMap.gameMap[i][j] = '.';
+				}
+				else
+				{
+					newMap.gameMap[i][j] = 'M';
+				}
+			}
 			else
 			{
 				newMap.gameMap[i][j] = copyOldMap.gameMap[i][j];
@@ -224,14 +261,7 @@ void printMap(const Map &map)
 	{
 		for (int j = 0; j < map.width; ++j)
 		{
-			if (i == map.playerX and j == map.playerY and map.gameMap[i][j] != '#')
-			{
-				std::cout << 'P';
-			}
-			else
-			{
-				std::cout << map.gameMap[i][j];
-			}
+			std::cout << map.gameMap[i][j];
 		}
 		std::cout << '\n';
 	}
