@@ -5,7 +5,7 @@
 #include <iostream>
 #include <vector>
 
-MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player &player)
+MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player &player)
 {
 	static const char* MapLevel_1[] = {
 		{ "############" },
@@ -70,7 +70,7 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player &player)
 		break;
 
 	default: 
-		std::cout << "\nОшибка! неверное значение уровня.\n";
+		std::cout << "\nОшибка! Неверный уровень карты.\n";
 		break;
 	}
 	return newCurrentLevel;
@@ -131,7 +131,7 @@ Map copyGameMap(const Map& oldMap)
 	return copyOldMap;
 }
 
-Player checkPlayerPosition(const Player& player, Map &oldGameMap, Monsters& monsters)
+Player correctionPlayerPosition(const Player& player, const Map &oldGameMap)
 {
 	Player verifiedPlayer;
 	verifiedPlayer.name = player.name;
@@ -150,24 +150,11 @@ Player checkPlayerPosition(const Player& player, Map &oldGameMap, Monsters& mons
 		verifiedPlayer.y = oldGameMap.playerY;
 		return verifiedPlayer;
 	}
-	else if (verifiedPlayer.y == monsters.monsters[0].y and verifiedPlayer.x == monsters.monsters[0].x)
-	{
-		std::cout << "\nПерсонаж в клетке с монстром 1!\n";
-	}
-	else if (verifiedPlayer.y == monsters.monsters[1].y and verifiedPlayer.x == monsters.monsters[1].x)
-	{
-		std::cout << "\nПерсонаж в клетке с монстром 2!\n";
-	}
-	else if (monsters.monsters.size() == 3 and verifiedPlayer.y == monsters.monsters[2].y and verifiedPlayer.x == monsters.monsters[2].x)
-	{
-		{
-			std::cout << "\nПерсонаж в клетке с монстром 3!\n";
-		}
-	}
+	
 	return verifiedPlayer;
 }
 
-Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player, Monsters &monsters)
+Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Monsters &monsters)
 {
 	Map newMap;
 	newMap.height = copyOldMap.height;
@@ -193,62 +180,23 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, Player &player, Monsters &monst
 		{
 			if (copyOldMap.gameMap[i][j] == 'P')
 			{
-				if (is_movement_to_wall)
-				{
-					newMap.gameMap[i][j] = 'P';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = '.';
-				}
+				newMap.gameMap[i][j] = is_movement_to_wall ? 'P' : '.';
 			}
 			else if (i == newMap.playerX and j == newMap.playerY)
 			{
-				if (is_movement_to_wall)
-				{
-					newMap.gameMap[i][j] = '#';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = 'P';
-				}
-			}
-			else if (i == monsters.monsters[0].y and j == monsters.monsters[0].x)
-			{
-				if (!monsters.monsters[0].alive)
-				{
-					newMap.gameMap[i][j] = '.';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = 'M';
-				}
-			}
-			else if (i == monsters.monsters[1].y and j == monsters.monsters[1].x)
-			{
-				if (!monsters.monsters[1].alive)
-				{
-					newMap.gameMap[i][j] = '.';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = 'M';
-				}
-			}
-			else if (monsters.monsters.size() == 3 and i == monsters.monsters[2].y and j == monsters.monsters[2].x)
-			{
-				if (!monsters.monsters[2].alive)
-				{
-					newMap.gameMap[i][j] = '.';
-				}
-				else
-				{
-					newMap.gameMap[i][j] = 'M';
-				}
+				newMap.gameMap[i][j] = is_movement_to_wall ? '#' : 'P';
 			}
 			else
 			{
 				newMap.gameMap[i][j] = copyOldMap.gameMap[i][j];
+
+				for (int k = 0; k < monsters.monsters.size(); ++k)
+				{
+					if ((monsters.monsters[k].y != 0 and monsters.monsters[k].x != 0) and (i == monsters.monsters[k].y and j == monsters.monsters[k].x))
+					{
+						newMap.gameMap[i][j] = monsters.monsters[k].alive ? 'M' : '.';
+					}
+				}
 			}
 		}
 	}

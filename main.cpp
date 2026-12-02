@@ -38,6 +38,7 @@ int main()
 		Map gameMap{ nullptr, 0, 0, 0, 0 };
 		Map oldGameMap{ nullptr, 0, 0, 0, 0 };
 		Monsters monsters;
+		Monster* monster_to_attack = nullptr;
 
 		monsters = creatingNewMonsters(what_level_now);
 		currentLevel = creatingNewCurrentLevel(what_level_now, hero);
@@ -53,7 +54,12 @@ int main()
 			oldGameMap = copyGameMap(gameMap);
 			freeMapMemory(gameMap);
 			gameMap = creatingNewMapOnCopy(oldGameMap, hero, monsters);
-			hero = checkPlayerPosition(hero, oldGameMap, monsters);
+			hero = correctionPlayerPosition(hero, oldGameMap);
+			if (player_on_monster(hero, monsters) >= 0)
+			{
+				monster_to_attack = &monsters.monsters[player_on_monster(hero, monsters)];
+				battleWithMonster(hero, monster_to_attack, what_level_now);
+			}
 			freeMapMemory(oldGameMap);
 			printMap(gameMap);
 		}

@@ -23,15 +23,14 @@ struct Map
 	int playerY;
 };
 
-void freeCurrentLevelMemory(MapTemplate& currentLevel);
 void freeMapMemory(Map& map);
 
-MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player& player);
+MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player& player);
 Map creatingNewMap(const MapTemplate& currentLevel);
 
 Map copyGameMap(const Map& oldMap);
-Map creatingNewMapOnCopy(const Map& copyOldMap, Player &player, Monsters& monsters);
+Map creatingNewMapOnCopy(const Map& copyOldMap, const Player &player, const Monsters& monsters);
 
-Player checkPlayerPosition(const Player& player, Map& oldGameMap, Monsters& monsters);
+Player correctionPlayerPosition(const Player& player, const Map& oldGameMap);
 
 void printMap(const Map& map);
