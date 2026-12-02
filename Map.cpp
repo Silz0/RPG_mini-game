@@ -1,6 +1,7 @@
 #include "Map.h"
 #include "Player.h"
 #include "Monsters.h"
+#include "Inventory.h"
 
 #include <iostream>
 #include <vector>
@@ -52,21 +53,15 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player &pla
 	switch (what_level_now)
 	{
 	case 1:
-		newCurrentLevel.rawMap = (const char**)MapLevel_1;
-		newCurrentLevel.height = 8;
-		newCurrentLevel.width = 12;
+		newCurrentLevel = { (const char**)MapLevel_1 , 8, 12 };
 		break;
 
 	case 2:
-		newCurrentLevel.rawMap = (const char**)MapLevel_2;
-		newCurrentLevel.height = 10;
-		newCurrentLevel.width = 14;
+		newCurrentLevel = { (const char**)MapLevel_2 , 10, 14 };
 		break;
 
 	case 3:
-		newCurrentLevel.rawMap = (const char**)MapLevel_3;
-		newCurrentLevel.height = 12;
-		newCurrentLevel.width = 16;
+		newCurrentLevel = { (const char**)MapLevel_3 , 12, 16 };
 		break;
 
 	default: 
@@ -144,7 +139,62 @@ Player correctionPlayerPosition(const Player& player, const Map &oldGameMap)
 	return verifiedPlayer;
 }
 
-Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Monsters &monsters)
+Position what_player_on(const Player& player, const MapMonsters& monsters, const MapItems& items, const Map& gameMap )
+{
+	for (int i = 0; i < monsters.monster.size(); ++i)
+	{
+		if (player.y == monsters.monster[i].y and player.x == monsters.monster[i].x and monsters.monster[i].alive)
+		{
+			return Monster;
+		}
+	}
+	for (int i = 0; i < items.item.size(); ++i)
+	{
+		if (player.y == items.item[i].y and player.x == items.item[i].x and items.item[i].onMap)
+		{
+			return Item;
+		}
+	}
+
+	bool player_on_exit = true;
+	for (int i = 0; i < gameMap.height; ++i)
+	{
+		for (int j = 0; j < gameMap.width; ++j)
+		{
+			if (gameMap.gameMap[i][j] == 'E')
+			{
+				player_on_exit = false;
+				return Error;
+			}
+		}
+	}
+	return Exit;
+
+}
+
+MapMonster player_on_monster(const Player& player, const MapMonsters& monsters)
+{
+	for (int i = 0; i < monsters.monster.size(); ++i)
+	{
+		if (player.y == monsters.monster[i].y and player.x == monsters.monster[i].x and monsters.monster[i].alive)
+		{
+			return monsters.monster[i];
+		}
+	}
+}
+
+MapItem player_on_item(const Player& player, const MapItems& items)
+{
+	for (int i = 0; i < items.item.size(); ++i)
+	{
+		if (player.y == items.item[i].y and player.x == items.item[i].x and items.item[i].onMap)
+		{
+			return items.item[i];
+		}
+	}
+}
+
+Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const MapMonsters &monsters)
 {
 	Map newMap;
 	newMap.height = copyOldMap.height;

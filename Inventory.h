@@ -4,19 +4,19 @@
 #include <map>
 #include <string>
 
-struct Item
-{
-	int id;
-	std::string name;
-
-};
-
 struct MapItem
 {
-	int itemId;
 	int x;
 	int y;
 	bool onMap;
+};
+
+struct Item
+{
+	std::string name;
+	std::string description;
+	int value;
+
 };
 
 struct MapItems
@@ -35,3 +35,5 @@ const std::map<int, Item> ITEMS_TEMPLATES =
 	{ 2,{ "Большое зелье", "Восстанавливает 70 здоровья", 70 } },
 	{ 3,{ "Точильный камень", "Навсегда увеличивает атаку на 3", 3 } }
 };
+
+MapItems creatingNewItems(const int& what_level_now);

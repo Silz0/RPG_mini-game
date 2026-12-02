@@ -6,13 +6,12 @@
 #include <conio.h>
 #include <cstdlib>
 
-Monsters creatingNewMonsters(const int& what_level_now)
+MapMonsters creatingNewMonsters(const int& what_level_now)
 {
-	Monsters newMonsters;
+	MapMonsters newMonsters;
 
-	newMonsters.monster[0] = MONSTER_TEMPLATES.at(what_level_now);
-	newMonsters.monster[1] = MONSTER_TEMPLATES.at(what_level_now);
-
+	newMonsters.monster[0].alive = true;
+	newMonsters.monster[1].alive = true;
 	switch (what_level_now)
 	{
 	case 1:
@@ -38,10 +37,9 @@ Monsters creatingNewMonsters(const int& what_level_now)
 		newMonsters.monster[1].x = 4;
 		newMonsters.monster[1].y = 6;
 
-		newMonsters.monster[2] = MONSTER_TEMPLATES.at(3);
-
 		newMonsters.monster[2].x = 11;
 		newMonsters.monster[2].y = 10;
+		newMonsters.monster[2].alive = true;
 		break;
 
 	default:
@@ -52,22 +50,13 @@ Monsters creatingNewMonsters(const int& what_level_now)
 	return newMonsters;
 }
 
-int player_on_monster(const Player& player, const Monsters& monsters)
+Monster_and_Player battleWithMonster(const Player& player, const MapMonster* monster, const int& what_level_now)
 {
-	for (int i = 0; i < monsters.monster.size(); ++i)
-	{
-		if (player.y == monsters.monster[i].y and player.x == monsters.monster[i].x)
-		{
-			return monsters.monster[i].alive ? i : -1;
-		}
-	}
-	return -1;
-}
+	MapMonster mapMonster;
+	mapMonster = *monster;
 
-Monster_and_Player battleWithMonster(const Player& player, const Monster* monster, const int& what_level_now)
-{
 	Monster fightMonster;
-	fightMonster = *monster;
+	fightMonster = MONSTER_TEMPLATES.at(what_level_now);
 
 	Player fightPlayer;
 	fightPlayer = player;
@@ -100,8 +89,8 @@ Monster_and_Player battleWithMonster(const Player& player, const Monster* monste
 				{
 					std::cout << "\nПобеда!\n\n";
 					fightPlayer.experience += fightMonster.experience;
-					fightMonster.alive = false;
-					return { fightMonster, fightPlayer };
+					mapMonster.alive = false;
+					return { mapMonster, fightPlayer };
 				}
 				break;
 			}

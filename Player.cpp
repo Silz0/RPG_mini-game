@@ -39,57 +39,26 @@ Player create_player()
 	return { name, 1, 0, 100, 100, 12, 3, 1, 1 };
 }
 
-Player playerMovement(const Player &player)
+Player playerMovement(const Player &player, const char& pressed_key)
 {
 	Player newPlayer = player;
-
-	int pressedKey = _getch();
-	bool is_right_key = false;
-	do
-	{
-		if (pressedKey == 209 or pressedKey == 208)
+		switch (pressed_key)
 		{
-			int pressedKey_RU = _getch();
-			pressedKey = (pressedKey << 8) | pressedKey_RU;
-		}
-
-		switch (pressedKey)
-		{
-		case 27:
-			std::cout << "Главное меню\n";
-			is_right_key = true;
-			break;
-
-		case 'w': case 'W':
-		case 0xD186: case 0xD0A6:
+		case 'W':
 			--newPlayer.y;
-			is_right_key = true;
 			break;
 
-		case 'a': case 'A':
-		case 0xD184: case 0xD0A4:
+		case 'A':
 			--newPlayer.x;
-			is_right_key = true;
 			break;
 
-		case 's': case 'S':
-		case 0xD18B: case 0xD0AB:
+		case 'S':
 			++newPlayer.y;
-			is_right_key = true;
 			break;
 
-		case 'd': case 'D':
-		case 0xD0B2: case 0xD092:
+		case 'D':
 			++newPlayer.x;
-			is_right_key = true;
 			break;
-
-		default:
-			std::cout << "Ошибка!\n";
-			pressedKey = _getch();
-			break;
-		}
-	} while (is_right_key != true);
 
 	return newPlayer;
 }

@@ -16,4 +16,4 @@ struct Player {
 };
 
 Player create_player();
-Player playerMovement(const Player& player);
+Player playerMovement(const Player& player, const char& pressed_key);
