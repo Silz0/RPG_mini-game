@@ -165,8 +165,9 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Mon
 	bool is_movement_to_wall = false;
 	if (copyOldMap.gameMap[newMap.playerX][newMap.playerY] == '#')
 	{
-		std::cout << "\nНельзя пройти через стены!\n";
-		
+
+		std::cout << "Нельзя пройти через стены!\n\n";
+
 		newMap.playerX = copyOldMap.playerY;
 		newMap.playerY = copyOldMap.playerX;
 		is_movement_to_wall = true;
@@ -200,6 +201,7 @@ Map creatingNewMapOnCopy(const Map & copyOldMap, const Player &player, const Mon
 			}
 		}
 	}
+
 	return newMap;
 }
 

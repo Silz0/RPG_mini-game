@@ -18,12 +18,14 @@ int main_menu()
 		if (action == 49) // key: 1
 		{
 			std::cout << "Действие 1";
+			system("cls");
 			return 1;
 			break;
 		}
 		else if (action == 50) // key: 2
 		{
 			std::cout << "Действие 2";
+			system("cls");
 			return 2;
 			break;
 		}
