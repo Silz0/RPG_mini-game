@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="RPG_mini-game.vcxproj" Id="ba6d6c35-b00b-497d-90be-5dab1ba4ddd2" />
+</Solution>
