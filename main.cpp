@@ -5,25 +5,15 @@
 #include <iostream>
 #include <string>
 #include <windows.h>
+#include <conio.h>
 
 int main()
 {
 	SetConsoleCP(65001);
 	SetConsoleOutputCP(65001);
 
-	const char* MapLevel_1[] = {
-		{ "############" },
-		{ "#P...#.....#" },
-		{ "#.#..#..M..#" },
-		{ "#.#.....#..#" },
-		{ "#...I##....#" },
-		{ "##.....#...#" },
-		{ "#..M......E#" },
-		{ "############" }
-
-	};
-
 	int action;
+	int what_level_now = 1;
 	action = main_menu();
 	Player hero = create_player();
 
@@ -36,15 +26,22 @@ int main()
 	std::cout << "\nЗащита: " << hero.defense;
 	std::cout << "\nx: " << hero.x;
 	std::cout << "\ny: " << hero.y;
+
 	std::cout << "\n\n===== Карта =====\n\n";
 
 	if (action == 1)
 	{
-		MapTemplate currentLevel{ (const char**)MapLevel_1 };
-		Map activeGameMap{ nullptr, 0, 0 };
+		MapTemplate currentLevel(nullptr, 0, 0, 0, 0 );
+		Map gameMap{ nullptr, 0, 0, 0, 0 };
 
-		freeGameMapMemory(activeGameMap);
-		activeGameMap = creatingNewMap(currentLevel);
-		printMap(activeGameMap);
+		for (int i = 0; i < 20; ++i)
+		{
+			freeGameMapMemory(gameMap);
+			currentLevel = creatingNewCurrentLevel(what_level_now, hero);
+			gameMap = creatingNewMap(currentLevel);
+			printMap(gameMap);
+
+			hero = playerMovement(hero);
+		}
 	}
 }

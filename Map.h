@@ -1,18 +1,31 @@
 #pragma once
+#include "Player.h"
 
+struct MapLevel
+{
+
+};
 struct MapTemplate
 {
 	const char** rawMap;
 	int height;
 	int width;
+	int playerX;
+	int playerY;
 };
 struct Map
 {
 	char** gameMap;
 	int height;
 	int width;
+	int playerX;
+	int playerY;
 };
 
-Map creatingNewMap(const MapTemplate& currentLevel);
-void printMap(const Map& map);
+void freeCurrentLevelMemory(MapTemplate& currentLevel);
 void freeGameMapMemory(Map& map);
+
+MapTemplate creatingNewCurrentLevel(const int& what_level_now, Player& player);
+Map creatingNewMap(const MapTemplate& currentLevel);
+
+void printMap(const Map& map);

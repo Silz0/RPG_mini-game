@@ -16,3 +16,4 @@ struct Player {
 };
 
 Player create_player();
+Player playerMovement(const Player& player);

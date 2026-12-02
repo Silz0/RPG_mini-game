@@ -15,19 +15,19 @@ int main_menu()
 
 	while (true)
 	{
-		if (action == 49)
+		if (action == 49) // key: 1
 		{
 			std::cout << "Действие 1";
 			return 1;
 			break;
 		}
-		else if (action == 50)
+		else if (action == 50) // key: 2
 		{
 			std::cout << "Действие 2";
 			return 2;
 			break;
 		}
-		else if (action == 51)
+		else if (action == 51) // key: 3
 		{
 			std::cout << "Действие 3";
 			exit(0);
