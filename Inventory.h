@@ -37,10 +37,11 @@ struct MapItem_Item
 	Item item;
 };
 
-struct Inventory_Player
+struct Inventory_Player_and_usedItem
 {
 	Inventory inventory;
 	Player player;
+	Item usedItem;
 };
 
 const std::map<int, Item> ITEMS_TEMPLATES =
@@ -56,4 +57,4 @@ MapItem_Item addingItemToInventory(const MapItem& item, const int& what_level_no
 
 Inventory positionItemCorrection(const Inventory& inventory);
 
-Inventory_Player inventoryInterface(const Inventory& inventory, const Player& player);
+Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, const Player& player);

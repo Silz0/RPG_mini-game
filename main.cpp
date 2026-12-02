@@ -57,7 +57,7 @@ int main()
 			}
 			else if (pressed_key == 'I')
 			{
-				Inventory_Player inventory_player = inventoryInterface(inventory, hero);
+				Inventory_Player_and_usedItem inventory_player = inventoryInterface(inventory, hero);
 				inventory = inventory_player.inventory;
 				hero = inventory_player.player;
 

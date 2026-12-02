@@ -82,16 +82,17 @@ Inventory positionItemCorrection(const Inventory& inventory)
 }
 
 //========================
-Inventory_Player inventoryInterface(const Inventory& inventory, const Player& player)
+Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, const Player& player)
 {
 	Inventory usedIventory = inventory;
 	Player newPlayer = player;
+	Item usedItem = {};
 	int inem_index;
 
 	if (usedIventory.item[0].name == "" and usedIventory.item[1].name == "")
 	{
 		std::cout << "\nИнвентарь пуст!\n";
-		return { usedIventory, newPlayer };
+		return { usedIventory, newPlayer, usedItem };
 	}
 
 	std::cout << "========================= Инвентарь =========================\n\n";
@@ -107,7 +108,7 @@ Inventory_Player inventoryInterface(const Inventory& inventory, const Player& pl
 	{
 		if (action == Esc)
 		{
-			return { usedIventory, newPlayer };
+			return { usedIventory, newPlayer, usedItem };
 		}
 		else if (action == key_1)
 		{
@@ -135,7 +136,7 @@ Inventory_Player inventoryInterface(const Inventory& inventory, const Player& pl
 			if (newPlayer.health == newPlayer.maxHealth)
 			{
 				std::cout << "\nУ вас полное здоровье!\n";
-				return { usedIventory, newPlayer };
+				return { usedIventory, newPlayer, usedItem };
 			}
 			else if ((newPlayer.health + usedIventory.item[inem_index].value) > newPlayer.maxHealth)
 			{
@@ -152,6 +153,7 @@ Inventory_Player inventoryInterface(const Inventory& inventory, const Player& pl
 		}
 	}
 
+	usedItem = usedIventory.item[inem_index];
 	usedIventory.item[inem_index] = {};
-	return { usedIventory, newPlayer };
+	return { usedIventory, newPlayer, usedItem };
 }

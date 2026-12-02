@@ -47,6 +47,6 @@ MapMonsters creatingNewMonsters(const int& what_level_now);
 
 Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonster& monster, const Inventory& inventory, const int& what_level_now);
 
-void playerAttack(const int& action, const Player& fightPlayer, Monster& levelMonster);
-void monsterAttack(const int& action, Player& fightPlayer, const Monster& levelMonster);
-void usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster);
+std::string playerAttack(const int& action, const Player& fightPlayer, Monster& fightMonster);
+std::string monsterAttack(const int& action, Player& fightPlayer, const Monster& fightMonster);
+Item usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster);
