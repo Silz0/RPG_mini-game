@@ -61,6 +61,8 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 
 	Monster fightMonster = MONSTER_TEMPLATES.at(what_level_now);
 
+	std::string errors = "";
+
 	std::cout << "======== Бой с монстром ======== \n";
 	std::cout << fightPlayer.name << "\r\033[15C" << fightMonster.name << '\n';
 	std::cout << "Хп: " << fightPlayer.health << '/' << fightPlayer.maxHealth << "\r\033[15C" << "Хп: " << fightMonster.health << '/' << fightMonster.maxHealth << '\n';
@@ -74,8 +76,11 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 		std::cout << "\n2. Защищаться";
 		std::cout << "\n3. Использовать предмет\n";
 
-		int action = _getch(); 
-		std::string healthMonsterLine = std::format("{}/{}", fightMonster.health, fightMonster.maxHealth), healthPlayerLine, attackPlayerLine = std::to_string(fightPlayer.attack);
+		std::string healthMonsterLine = std::format("{}/{}", fightMonster.health, fightMonster.maxHealth);
+		std::string healthPlayerLine = std::format("{}/{}", fightPlayer.health, fightPlayer.maxHealth);
+		std::string attackPlayerLine = std::to_string(fightPlayer.attack);
+
+		int action = _getch();
 		while (true)
 		{
 			if (action == key_1)
@@ -93,10 +98,14 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 			}
 			else if (action == key_3)
 			{
-				Item usedItem = usingItem(action, usedInventory, fightPlayer, fightMonster);
+				Item usedItem = usingItem(action, usedInventory, fightPlayer, fightMonster, errors);
 				if (usedItem.valueType == "Урон")
 				{
 					attackPlayerLine = std::format("{} +{}", fightPlayer.attack, usedItem.value);
+				}
+				else if (usedItem.name == "")
+				{
+					break;
 				}
 				healthPlayerLine = monsterAttack(action, fightPlayer, fightMonster);
 				break;
@@ -113,6 +122,9 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 		std::cout << "Хп: " << healthPlayerLine << "\r\033[15C" << "Хп: " << healthMonsterLine << '\n';
 		std::cout << "Урон: " << attackPlayerLine << "\r\033[15C" << "Урон: " << fightMonster.attack << '\n';
 		std::cout << "Защита: " << fightPlayer.defense << "\r\033[15C" << "Защита: " << fightMonster.defense << '\n';
+
+		std::cout << errors;
+		errors = "";
 
 		if (fightMonster.health == 0)
 		{
@@ -181,10 +193,10 @@ std::string monsterAttack(const int& action, Player& fightPlayer, const Monster&
 	return std::format("{}/{} -{}", fightPlayer.health, fightPlayer.maxHealth, damage);
 }
 
-Item usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster)
+Item usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster, std::string& errors)
 {
 	usedInventory = positionItemCorrection(usedInventory);
-	Inventory_Player_and_usedItem inventory_player_and_usetItem = inventoryInterface(usedInventory, fightPlayer);
+	Inventory_Player_and_usedItem inventory_player_and_usetItem = inventoryInterface(usedInventory, fightPlayer, errors);
 	usedInventory = inventory_player_and_usetItem.inventory;
 	fightPlayer = inventory_player_and_usetItem.player;
 

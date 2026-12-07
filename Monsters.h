@@ -49,4 +49,4 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 
 std::string playerAttack(const int& action, const Player& fightPlayer, Monster& fightMonster);
 std::string monsterAttack(const int& action, Player& fightPlayer, const Monster& fightMonster);
-Item usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster);
+Item usingItem(int& action, Inventory& usedInventory, Player& fightPlayer, const Monster& fightMonster, std::string& errors);

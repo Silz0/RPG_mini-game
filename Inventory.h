@@ -57,4 +57,4 @@ MapItem_Item addingItemToInventory(const MapItem& item, const int& what_level_no
 
 Inventory positionItemCorrection(const Inventory& inventory);
 
-Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, const Player& player);
+Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, const Player& player, std::string& errors);
