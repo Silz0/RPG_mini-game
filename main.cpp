@@ -15,8 +15,7 @@ int main()
 	SetConsoleCP(65001);
 	SetConsoleOutputCP(65001);
 
-	int what_level_now = 1;
-	int is_pressed_key_Esc_or_I = false;
+	int what_level_now = 3;
 	int action = mainMenu();
 	Player hero = create_player();
 
@@ -24,9 +23,7 @@ int main()
 	{
 		MapTemplate currentLevel;
 		Map gameMap;
-
 		Map oldGameMap;
-		//Player oldHero;
 
 		MapMonsters monsters;
 		MapItems items;
@@ -37,27 +34,25 @@ int main()
 
 		std::string errors = "";
 
-		monsters = creatingNewMonsters(what_level_now);
+		monsters = creatingNewMonsters(what_level_now, errors);
 		items = creatingNewItems(what_level_now);
 		currentLevel = creatingNewCurrentLevel(what_level_now, hero, errors);
 
 		oldGameMap = creatingNewMap(currentLevel);
-
+		
 		gameMap = copyGameMap(oldGameMap);
 
 		freeMapMemory(oldGameMap);
 		printMap(gameMap);
-
-		for (int i = 0; i < 100; ++i)
+		for (int i = 0; i < 300; ++i)
 		{
-			//oldHero = hero;
 			oldGameMap = copyGameMap(gameMap);
 
+			bool is_movement_key_not_pressed = true;
 			char pressed_key = which_key_pressed();
 			if (pressed_key == 'E')
 			{
 				gameMenu();
-				is_pressed_key_Esc_or_I = true;
 			}
 			else if (pressed_key == 'I')
 			{
@@ -65,18 +60,21 @@ int main()
 				Inventory_Player_and_usedItem inventory_player = inventoryInterface(inventory, hero, errors);
 				inventory = inventory_player.inventory;
 				hero = inventory_player.player;
-
-				is_pressed_key_Esc_or_I = true;
+			}
+			else if (pressed_key == 'C')
+			{
+				playerStatsInterface(hero);
 			}
 			else
 			{
 				hero = playerMovement(hero, pressed_key);
-				is_pressed_key_Esc_or_I = false;
+				is_movement_key_not_pressed = false;
 			}
-			//system("cls");
+			system("cls");
+
 			freeMapMemory(gameMap);
 
-			Map_Player map_player = creatingNewMapOnCopy(oldGameMap, hero, monsters, items, inventory, errors, is_pressed_key_Esc_or_I);
+			Map_Player map_player = creatingNewMapOnCopy(oldGameMap, hero, monsters, items, inventory, errors, is_movement_key_not_pressed);
 			gameMap = map_player.gameMap;
 			hero = map_player.player;
 
@@ -102,9 +100,22 @@ int main()
 			}
 			else if (player_on == Position::Exit)
 			{
+				what_level_now += 1;
+
+				freeMapMemory(oldGameMap);
+				freeMapMemory(gameMap);
+
+				monsters = creatingNewMonsters(what_level_now, errors);
+				items = creatingNewItems(what_level_now);
+				currentLevel = creatingNewCurrentLevel(what_level_now, hero, errors);
+
+				hero = playerStartingPosition(hero);
+				
+				oldGameMap = creatingNewMap(currentLevel);
+
+				gameMap = copyGameMap(oldGameMap);
 
 			}
-
 			freeMapMemory(oldGameMap);
 			printMap(gameMap);
 

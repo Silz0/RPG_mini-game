@@ -17,3 +17,5 @@ struct Player {
 
 Player create_player();
 Player playerMovement(const Player& player, const char& pressed_key);
+int playerStatsInterface(const Player& player);
+Player playerStartingPosition(const Player& player);

@@ -43,7 +43,7 @@ const std::map<int, Monster> MONSTER_TEMPLATES =
 	{ 3,{ "Страж", 55, 55, 14, 3, 35 } }
 };
 
-MapMonsters creatingNewMonsters(const int& what_level_now);
+MapMonsters creatingNewMonsters(const int& what_level_now, std::string& errors);
 
 Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonster& monster, const Inventory& inventory, const int& what_level_now);
 

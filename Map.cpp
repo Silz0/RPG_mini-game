@@ -211,7 +211,7 @@ bool verify_all_monsters_killed(const MapMonsters& monsters)
 	return true;
 }
 
-Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, std::string& errors, const bool& is_pressed_key_Esc_or_I)
+Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, std::string& errors, const bool& is_movement_key_not_pressed)
 {
 	Map newMap;
 	newMap.height = oldGameMap.height;
@@ -251,9 +251,9 @@ Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, co
 		if (!is_all_monsters_killed)
 		{
 			errors = "\nУбейте всех монстров!\n";
+			newMap.playerX = oldGameMap.playerY;
+			newMap.playerY = oldGameMap.playerX;
 		}
-		newMap.playerX = oldGameMap.playerY;
-		newMap.playerY = oldGameMap.playerX;
 	}
 
 	newMap.gameMap = new char* [newMap.height];
@@ -262,9 +262,9 @@ Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, co
 		newMap.gameMap[i] = new char[newMap.width];
 		for (int j = 0; j < newMap.width; ++j)
 		{
-			if (oldGameMap.gameMap[i][j] == 'P' and !is_pressed_key_Esc_or_I)
+			if (oldGameMap.gameMap[i][j] == 'P' and !is_movement_key_not_pressed)
 			{
-				if (is_movement_to_wall or is_inventory_full or is_movement_to_exit)
+				if (is_movement_to_wall or is_inventory_full or (is_movement_to_exit and !is_all_monsters_killed))
 				{
 					newMap.gameMap[i][j] = 'P';
 				}
@@ -301,12 +301,11 @@ Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, co
 		}
 	}
 
-	if (is_movement_to_wall or is_inventory_full or is_all_monsters_killed)
+	if (is_movement_to_wall or is_inventory_full or (is_movement_to_exit and !is_all_monsters_killed))
 	{
 		newPlayer.x = oldGameMap.playerX;
 		newPlayer.y = oldGameMap.playerY;
 	}
-	std::cout << '\n' << newPlayer.x << newPlayer.y << '\n';
 	return { newMap, newPlayer };
 }
 

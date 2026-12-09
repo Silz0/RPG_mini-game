@@ -52,11 +52,11 @@ MapItem_Item addingItemToInventory(const MapItem& item, const int& what_level_no
 		break;
 
 	case 3:
-		if (item.x == 8 and item.y == 5)
+		if (itemOnMap.x == 8 and itemOnMap.y == 5)
 		{
 			NewItem = ITEMS_TEMPLATES.at(2);
 		}
-		else if (item.x == 7 and item.y == 9)
+		else if (itemOnMap.x == 7 and itemOnMap.y == 9)
 		{
 			NewItem = ITEMS_TEMPLATES.at(3);
 		}
@@ -81,13 +81,14 @@ Inventory positionItemCorrection(const Inventory& inventory)
 	return newInventory;
 }
 
-//========================
 Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, const Player& player, std::string& errors)
 {
 	Inventory usedIventory = inventory;
 	Player newPlayer = player;
 	Item usedItem = {};
 	int inem_index;
+
+	system("cls");
 
 	if (usedIventory.item[0].name == "" and usedIventory.item[1].name == "")
 	{
@@ -100,6 +101,7 @@ Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, con
 	std::cout << inventory.item[0].description << "\r\033[35C" << inventory.item[1].description << '\n';
 	std::cout << "\n+" << inventory.item[0].value << ' ' << inventory.item[0].valueType << "\r\033[35C+" << inventory.item[1].value << ' ' << inventory.item[1].valueType << '\n';
 
+	std::cout << "\nВыход (Esc)";
 	std::cout << "\nИспользовать предмет: ";
 
 	int action = _getch();

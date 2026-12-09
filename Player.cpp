@@ -1,5 +1,6 @@
 #include "Player.h"
 #include "Map.h"
+#include "Menu.h"
 
 #include <iostream>
 #include <string>
@@ -60,5 +61,45 @@ Player playerMovement(const Player &player, const char& pressed_key)
 		++newPlayer.x;
 		break;
 	}
+	return newPlayer;
+}
+
+int playerStatsInterface(const Player& player)
+{
+	system("cls");
+
+	std::cout << "===== Характеристики " << player.name << " =====";
+	std::cout << "\nИмя: " << player.name;
+	std::cout << "\nУровень: " << player.level;
+	std::cout << "\nОпыт: " << player.experience;
+	std::cout << "\nЗдоровье: " << player.health << '/' << player.maxHealth;
+	std::cout << "\nУрон: " << player.attack;
+	std::cout << "\nЗащита: " << player.defense;
+	std::cout << "\nx: " << player.x;
+	std::cout << "\ny: " << player.y;
+
+	std::cout << "\n\nВыход (Esc): ";
+
+	int action = _getch();
+
+	while (true)
+	{
+		if (action == Esc)
+		{
+			return 0;
+		}
+		else
+		{
+			action = _getch();
+		}
+	}
+}
+
+Player playerStartingPosition(const Player& player)
+{
+	Player newPlayer = player;
+	newPlayer.x = 1;
+	newPlayer.y = 1;
+
 	return newPlayer;
 }

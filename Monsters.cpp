@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <format>
 
-MapMonsters creatingNewMonsters(const int& what_level_now)
+MapMonsters creatingNewMonsters(const int& what_level_now, std::string& errors)
 {
 	MapMonsters newMonsters;
 
@@ -46,7 +46,7 @@ MapMonsters creatingNewMonsters(const int& what_level_now)
 		break;
 
 	default:
-		std::cout << "\nОшибка! неверное значение уровня.\n";
+		errors = "\nОшибка! неверное значение уровня.\n";
 		break;
 	}
 

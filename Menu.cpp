@@ -97,6 +97,10 @@ char which_key_pressed()
 		case 0xD188: case 0xD0A8:
 			return 'I';
 
+		case 'c': case 'C':
+		case 0xD181: case 0xD0A1:
+			return 'C';
+
 
 		case 'w': case 'W':
 		case 0xD186: case 0xD0A6:
