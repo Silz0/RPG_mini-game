@@ -83,6 +83,12 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 		int action = _getch();
 		while (true)
 		{
+			if (action == 209 or action == 208)
+			{
+				int pressed_key_RU = _getch();
+				action = (action << 8) | pressed_key_RU;
+			}
+
 			if (action == key_1)
 			{
 
@@ -96,7 +102,7 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 				healthPlayerLine = monsterAttack(action, fightPlayer, fightMonster);
 				break;
 			}
-			else if (action == key_3)
+			else if (action == key_3 or action == 'i' or action == 'I' or action == 0xD188 or action == 0xD0A8)
 			{
 				Item usedItem = usingItem(action, usedInventory, fightPlayer, fightMonster, errors);
 				if (usedItem.valueType == "Урон")
@@ -129,8 +135,10 @@ Monster_Player_Inventory battleWithMonster(const Player& player, const MapMonste
 		if (fightMonster.health == 0)
 		{
 			std::cout << "\nПобеда!\n\n";
-			fightPlayer.experience += fightMonster.experience;
 			mapMonster.alive = false;
+
+			fightPlayer.experience += fightMonster.experience;
+			fightPlayer = playerLevelCalculation(fightPlayer);
 			return { mapMonster, fightPlayer, usedInventory };
 		}
 		if (fightPlayer.health == 0)

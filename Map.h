@@ -44,7 +44,7 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player& pla
 Map creatingNewMap(const MapTemplate& currentLevel);
 
 Map copyGameMap(const Map& oldMap);
-Map_Player creatingNewMapOnCopy(const Map& copyOldMap, const Player &player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, std::string& errors, const bool& is_pressed_key_Esc_or_I);
+Map_Player creatingNewMapOnCopy(const Map& copyOldMap, const Player& player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, std::string& errors, const bool& is_pressed_key_Esc_or_I);
 
 bool checking_inventory_fill(const Inventory& inventory);
 bool verify_all_monsters_killed(const MapMonsters& monsters);

@@ -15,7 +15,7 @@ int main()
 	SetConsoleCP(65001);
 	SetConsoleOutputCP(65001);
 
-	int what_level_now = 3;
+	int what_level_now = 1;
 	int action = mainMenu();
 	Player hero = create_player();
 
@@ -29,8 +29,6 @@ int main()
 		MapItems items;
 
 		Inventory inventory;
-		inventory.item[0] = ITEMS_TEMPLATES.at(1);
-		inventory.item[1] = ITEMS_TEMPLATES.at(3);
 
 		std::string errors = "";
 
@@ -39,12 +37,12 @@ int main()
 		currentLevel = creatingNewCurrentLevel(what_level_now, hero, errors);
 
 		oldGameMap = creatingNewMap(currentLevel);
-		
+
 		gameMap = copyGameMap(oldGameMap);
 
 		freeMapMemory(oldGameMap);
 		printMap(gameMap);
-		for (int i = 0; i < 300; ++i)
+		while (true)
 		{
 			oldGameMap = copyGameMap(gameMap);
 
@@ -52,7 +50,11 @@ int main()
 			char pressed_key = which_key_pressed();
 			if (pressed_key == 'E')
 			{
-				gameMenu();
+				int action = gameMenu();
+				if (action == 4)
+				{
+					controlsDescription();
+				}
 			}
 			else if (pressed_key == 'I')
 			{
@@ -100,20 +102,29 @@ int main()
 			}
 			else if (player_on == Position::Exit)
 			{
-				what_level_now += 1;
+				++what_level_now;
 
-				freeMapMemory(oldGameMap);
-				freeMapMemory(gameMap);
+				if (what_level_now == 4)
+				{
+					system("cls");
+					std::cout << "Конец игры!";
+					return 0;
+				}
+				else
+				{
+					freeMapMemory(oldGameMap);
+					freeMapMemory(gameMap);
 
-				monsters = creatingNewMonsters(what_level_now, errors);
-				items = creatingNewItems(what_level_now);
-				currentLevel = creatingNewCurrentLevel(what_level_now, hero, errors);
+					hero = playerStartingPosition(hero);
 
-				hero = playerStartingPosition(hero);
-				
-				oldGameMap = creatingNewMap(currentLevel);
+					monsters = creatingNewMonsters(what_level_now, errors);
+					items = creatingNewItems(what_level_now);
+					currentLevel = creatingNewCurrentLevel(what_level_now, hero, errors);
 
-				gameMap = copyGameMap(oldGameMap);
+					oldGameMap = creatingNewMap(currentLevel);
+
+					gameMap = copyGameMap(oldGameMap);
+				}
 
 			}
 			freeMapMemory(oldGameMap);

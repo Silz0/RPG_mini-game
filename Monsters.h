@@ -25,7 +25,7 @@ struct Monster
 
 struct MapMonsters
 {
-	std::vector<MapMonster> monster{3};
+	std::vector<MapMonster> monster{ 3 };
 };
 
 struct Monster_Player_Inventory

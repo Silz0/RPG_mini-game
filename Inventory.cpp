@@ -26,7 +26,7 @@ MapItems creatingNewItems(const int& what_level_now)
 	case 3:
 		newItems.item[0].x = 8;
 		newItems.item[0].y = 5;
-		
+
 		newItems.item[1].x = 7;
 		newItems.item[1].y = 9;
 		newItems.item[1].onMap = true;
@@ -108,7 +108,13 @@ Inventory_Player_and_usedItem inventoryInterface(const Inventory& inventory, con
 
 	while (true)
 	{
-		if (action == Esc)
+		if (action == 209 or action == 208)
+		{
+			int action_RU = _getch();
+			action = (action << 8) | action_RU;
+		}
+
+		if (action == Esc or action == 'i' or action == 'I' or action == 0xD188 or action == 0xD0A8)
 		{
 			return { usedIventory, newPlayer, usedItem };
 		}

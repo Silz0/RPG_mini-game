@@ -5,6 +5,7 @@
 #include <iostream>
 #include <string>
 #include <conio.h>
+#include <format>
 
 Player create_player()
 {
@@ -35,12 +36,12 @@ Player create_player()
 			}
 		}
 	} while (!is_correct_name);
-	
+
 	system("cls");
 	return { name, 1, 0, 100, 100, 12, 3, 1, 1 };
 }
 
-Player playerMovement(const Player &player, const char& pressed_key)
+Player playerMovement(const Player& player, const char& pressed_key)
 {
 	Player newPlayer = player;
 	switch (pressed_key)
@@ -68,10 +69,23 @@ int playerStatsInterface(const Player& player)
 {
 	system("cls");
 
+	std::string experienceLevelLine;
+	if (player.level == 1)
+	{
+		experienceLevelLine = std::format("{}/{}", player.experience, 40);
+	}
+	else if (player.level == 2)
+	{
+		experienceLevelLine = std::format("{}/{}", player.experience, 100);
+	}
+	else if (player.level == 3)
+	{
+		experienceLevelLine = std::to_string(player.experience);
+	}
 	std::cout << "===== Характеристики " << player.name << " =====";
 	std::cout << "\nИмя: " << player.name;
 	std::cout << "\nУровень: " << player.level;
-	std::cout << "\nОпыт: " << player.experience;
+	std::cout << "\nОпыт: " << experienceLevelLine;
 	std::cout << "\nЗдоровье: " << player.health << '/' << player.maxHealth;
 	std::cout << "\nУрон: " << player.attack;
 	std::cout << "\nЗащита: " << player.defense;
@@ -80,19 +94,50 @@ int playerStatsInterface(const Player& player)
 
 	std::cout << "\n\nВыход (Esc): ";
 
-	int action = _getch();
+	int pressed_key = _getch();
 
 	while (true)
 	{
-		if (action == Esc)
+		if (pressed_key == 209 or pressed_key == 208)
+		{
+			int pressed_key_RU = _getch();
+			pressed_key = (pressed_key << 8) | pressed_key_RU;
+		}
+
+		if (pressed_key == Esc or pressed_key == 'c' or pressed_key == 'C' or pressed_key == 0xD181 or pressed_key == 0xD0A1)
 		{
 			return 0;
 		}
 		else
 		{
-			action = _getch();
+			pressed_key = _getch();
 		}
 	}
+}
+
+Player playerLevelCalculation(const Player& player)
+{
+	Player newPlayer = player;
+
+	if (newPlayer.level == 1 and newPlayer.experience >= 40)
+	{
+		newPlayer.experience -= 40;
+		++newPlayer.level;
+
+		newPlayer.maxHealth += 20;
+		newPlayer.attack += 3;
+		++newPlayer.defense;
+	}
+	else if (newPlayer.level == 2 and newPlayer.experience >= 100)
+	{
+		newPlayer.experience -= 100;
+		++newPlayer.level;
+
+		newPlayer.maxHealth += 20;
+		newPlayer.attack += 3;
+		++newPlayer.defense;
+	}
+	return newPlayer;
 }
 
 Player playerStartingPosition(const Player& player)

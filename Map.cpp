@@ -6,13 +6,13 @@
 #include <iostream>
 #include <vector>
 
-MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player &player, std::string& errors)
+MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player& player, std::string& errors)
 {
 	static const char* MapLevel_1[] = {
 		{ "############" },
 		{ "#P...#.....#" },
 		{ "#.#..#..M..#" },
-		{ "#.#.....#..#" }, 
+		{ "#.#.....#..#" },
 		{ "#...I##....#" },
 		{ "##.....#...#" },
 		{ "#..M......E#" },
@@ -70,13 +70,13 @@ MapTemplate creatingNewCurrentLevel(const int& what_level_now, const Player &pla
 		newCurrentLevel.width = 16;
 		break;
 
-	default: 
+	default:
 		errors = "\nОшибка! Неверный уровень карты.\n";
 		break;
 	}
 	return newCurrentLevel;
 }
-  
+
 void freeMapMemory(Map& map)
 {
 	if (map.gameMap != nullptr)
@@ -92,7 +92,7 @@ void freeMapMemory(Map& map)
 	}
 }
 
-Map creatingNewMap(const MapTemplate &currentLevel)
+Map creatingNewMap(const MapTemplate& currentLevel)
 {
 	Map newMap;
 	newMap.height = currentLevel.height;
@@ -132,7 +132,7 @@ Map copyGameMap(const Map& oldMap)
 	return copyOldMap;
 }
 
-Position what_player_on(const Player& player, const MapMonsters& monsters, const MapItems& items, const Map& gameMap )
+Position what_player_on(const Player& player, const MapMonsters& monsters, const MapItems& items, const Map& gameMap)
 {
 	for (int i = 0; i < monsters.monster.size(); ++i)
 	{
@@ -174,6 +174,7 @@ int player_on_monster(const Player& player, const MapMonsters& monsters)
 			return i;
 		}
 	}
+	return -1;
 }
 
 int player_on_item(const Player& player, const MapItems& items)
@@ -185,6 +186,7 @@ int player_on_item(const Player& player, const MapItems& items)
 			return i;
 		}
 	}
+	return -1;
 }
 
 bool checking_inventory_fill(const Inventory& inventory)
@@ -211,7 +213,7 @@ bool verify_all_monsters_killed(const MapMonsters& monsters)
 	return true;
 }
 
-Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, std::string& errors, const bool& is_movement_key_not_pressed)
+Map_Player creatingNewMapOnCopy(const Map& oldGameMap, const Player& player, const MapMonsters& monsters, const MapItems& items, const Inventory& inventory, std::string& errors, const bool& is_movement_key_not_pressed)
 {
 	Map newMap;
 	newMap.height = oldGameMap.height;
@@ -300,7 +302,6 @@ Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, co
 			}
 		}
 	}
-
 	if (is_movement_to_wall or is_inventory_full or (is_movement_to_exit and !is_all_monsters_killed))
 	{
 		newPlayer.x = oldGameMap.playerX;
@@ -309,7 +310,7 @@ Map_Player creatingNewMapOnCopy(const Map & oldGameMap, const Player& player, co
 	return { newMap, newPlayer };
 }
 
-void printMap(const Map &map)
+void printMap(const Map& map)
 {
 	for (int i = 0; i < map.height; ++i)
 	{
